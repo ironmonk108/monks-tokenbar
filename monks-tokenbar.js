@@ -669,11 +669,13 @@ export class MonksTokenBar {
         //clear all the tokens individual movement settings
         if (MonksTokenBar.tokenbar != undefined) {
             let tokenbar = MonksTokenBar.tokenbar;
-            for (let i = 0; i < tokenbar.entries.length; i++) {
-                await tokenbar.entries[i].token?.setFlag("monks-tokenbar", "movement", null);
-                if (tokenbar.entries[i].token)
-                    tokenbar.entries[i].token._movementNotified = null;
-            };
+            //the entries can change while the flags are being saved
+            for (let { token } of [...tokenbar.entries]) {
+                if (!token?.parent?.tokens.has(token.id))
+                    continue;
+                await token.setFlag("monks-tokenbar", "movement", null);
+                token._movementNotified = null;
+            }
             tokenbar.render();
         }
 
